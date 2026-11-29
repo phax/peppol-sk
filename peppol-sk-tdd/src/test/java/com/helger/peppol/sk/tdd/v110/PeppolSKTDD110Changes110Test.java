@@ -86,6 +86,7 @@ public final class PeppolSKTDD110Changes110Test
   }
 
   @Test
+  @SuppressWarnings ("deprecation")
   public void testBuyerLegalRegistrationIDInvoice () throws Exception
   {
     final InvoiceType aInvoice = UBL21Marshaller.invoice ()
@@ -99,12 +100,12 @@ public final class PeppolSKTDD110Changes110Test
 
     // 1.0.0 builder does not take it over (ibr-tdd-86 of 1.0.0 forbids it)
     assertNull (new PeppolSKTDD100ReportedTransactionBuilder (ESKTDDTaxDataTypeCode.SUBMIT).initFromInvoice (aInvoice)
-                                                                                         .build ()
-                                                                                         .getReportedDocument ()
-                                                                                         .getAccountingCustomerParty ()
-                                                                                         .getParty ()
-                                                                                         .getPartyLegalEntityAtIndex (0)
-                                                                                         .getCompanyID ());
+                                                                                           .build ()
+                                                                                           .getReportedDocument ()
+                                                                                           .getAccountingCustomerParty ()
+                                                                                           .getParty ()
+                                                                                           .getPartyLegalEntityAtIndex (0)
+                                                                                           .getCompanyID ());
 
     // 1.1.0 builder takes it over
     final PeppolSKTDD110ReportedTransactionBuilder aRT = new PeppolSKTDD110ReportedTransactionBuilder (ESKTDDTaxDataTypeCode.SUBMIT).initFromInvoice (aInvoice);
@@ -171,7 +172,11 @@ public final class PeppolSKTDD110Changes110Test
     final InvoiceType aInvoice = UBL21Marshaller.invoice ()
                                                 .read (new ClassPathResource ("external/invoice/good/base-example.xml"));
     assertNotNull (aInvoice);
-    aInvoice.getAccountingCustomerParty ().getParty ().getPartyLegalEntityAtIndex (0).getCompanyID ().setSchemeID (null);
+    aInvoice.getAccountingCustomerParty ()
+            .getParty ()
+            .getPartyLegalEntityAtIndex (0)
+            .getCompanyID ()
+            .setSchemeID (null);
 
     final TaxDataType aTDD = _build (rt -> rt.initFromInvoice (aInvoice));
     _assertValid110 (aTDD);
@@ -231,8 +236,8 @@ public final class PeppolSKTDD110Changes110Test
     assertNotNull (aInvoice);
 
     final PeppolSKTDD110ReportedTransactionBuilder aRT = new PeppolSKTDD110ReportedTransactionBuilder (ESKTDDTaxDataTypeCode.SUBMIT).initFromInvoice (aInvoice)
-                                                                                                                                     .taxRepresentativeCountryCode ("CH")
-                                                                                                                                     .taxRepresentativeID (null);
+                                                                                                                                    .taxRepresentativeCountryCode ("CH")
+                                                                                                                                    .taxRepresentativeID (null);
     // cac:TaxRepresentativeParty/cac:PartyTaxScheme is 1..1 since 1.1.0
     final ErrorList aErrorList = new ErrorList ();
     assertFalse (aRT.isEveryRequiredFieldSet (aErrorList));
@@ -250,8 +255,8 @@ public final class PeppolSKTDD110Changes110Test
     assertNotNull (aInvoice);
 
     final PeppolSKTDD110ReportedTransactionBuilder aRT = new PeppolSKTDD110ReportedTransactionBuilder (ESKTDDTaxDataTypeCode.SUBMIT).initFromInvoice (aInvoice)
-                                                                                                                                     .taxRepresentativeCountryCode (null)
-                                                                                                                                     .taxRepresentativeID ("CHE123456789");
+                                                                                                                                    .taxRepresentativeCountryCode (null)
+                                                                                                                                    .taxRepresentativeID ("CHE123456789");
     // BR-19 and BR-20
     final ErrorList aErrorList = new ErrorList ();
     assertFalse (aRT.isEveryRequiredFieldSet (aErrorList));
@@ -288,7 +293,10 @@ public final class PeppolSKTDD110Changes110Test
     final InvoiceType aInvoice = UBL21Marshaller.invoice ()
                                                 .read (new ClassPathResource ("external/invoice/good/Allowance-example.xml"));
     assertNotNull (aInvoice);
-    assertEquals (0, new BigDecimal ("2").compareTo (aInvoice.getInvoiceLineAtIndex (1).getPrice ().getBaseQuantityValue ()));
+    assertEquals (0,
+                  new BigDecimal ("2").compareTo (aInvoice.getInvoiceLineAtIndex (1)
+                                                          .getPrice ()
+                                                          .getBaseQuantityValue ()));
 
     // 1.0.0: taken over as is
     final PeppolSKTDD100DocumentLineBuilder aDL100 = new PeppolSKTDD100DocumentLineBuilder ("EUR").initFromInvoice (aInvoice.getInvoiceLineAtIndex (1));
@@ -315,16 +323,21 @@ public final class PeppolSKTDD110Changes110Test
   public void testGetPriceAmountPerUnit ()
   {
     assertNull (PeppolSKTDD110DocumentLineBuilder.getPriceAmountPerUnit (null, BigDecimal.TEN));
-    assertEquals (new BigDecimal ("5.50"), PeppolSKTDD110DocumentLineBuilder.getPriceAmountPerUnit (new BigDecimal ("5.50"), null));
+    assertEquals (new BigDecimal ("5.50"),
+                  PeppolSKTDD110DocumentLineBuilder.getPriceAmountPerUnit (new BigDecimal ("5.50"), null));
     assertEquals (new BigDecimal ("5.50"),
                   PeppolSKTDD110DocumentLineBuilder.getPriceAmountPerUnit (new BigDecimal ("5.50"), BigDecimal.ZERO));
     assertEquals (new BigDecimal ("5.50"),
-                  PeppolSKTDD110DocumentLineBuilder.getPriceAmountPerUnit (new BigDecimal ("5.50"), new BigDecimal ("1.00")));
+                  PeppolSKTDD110DocumentLineBuilder.getPriceAmountPerUnit (new BigDecimal ("5.50"),
+                                                                           new BigDecimal ("1.00")));
     assertEquals (new BigDecimal ("100"),
-                  PeppolSKTDD110DocumentLineBuilder.getPriceAmountPerUnit (new BigDecimal ("200"), new BigDecimal ("2")));
+                  PeppolSKTDD110DocumentLineBuilder.getPriceAmountPerUnit (new BigDecimal ("200"),
+                                                                           new BigDecimal ("2")));
     assertEquals (new BigDecimal ("0.25"),
-                  PeppolSKTDD110DocumentLineBuilder.getPriceAmountPerUnit (new BigDecimal ("25.00"), new BigDecimal ("100")));
+                  PeppolSKTDD110DocumentLineBuilder.getPriceAmountPerUnit (new BigDecimal ("25.00"),
+                                                                           new BigDecimal ("100")));
     assertEquals (new BigDecimal ("3.333333333333333"),
-                  PeppolSKTDD110DocumentLineBuilder.getPriceAmountPerUnit (new BigDecimal ("10"), new BigDecimal ("3")));
+                  PeppolSKTDD110DocumentLineBuilder.getPriceAmountPerUnit (new BigDecimal ("10"),
+                                                                           new BigDecimal ("3")));
   }
 }

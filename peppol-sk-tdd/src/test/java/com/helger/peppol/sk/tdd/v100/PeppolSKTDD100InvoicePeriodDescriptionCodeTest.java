@@ -51,6 +51,7 @@ import oasis.names.specification.ubl.schema.xsd.invoice_21.InvoiceType;
  *
  * @author Philip Helger
  */
+@SuppressWarnings ("deprecation")
 public final class PeppolSKTDD100InvoicePeriodDescriptionCodeTest
 {
   private static ReportedDocumentType _build (final Consumer <PeppolSKTDD100ReportedTransactionBuilder> aInit)

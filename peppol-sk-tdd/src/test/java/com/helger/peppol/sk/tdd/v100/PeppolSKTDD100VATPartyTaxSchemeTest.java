@@ -47,13 +47,13 @@ import oasis.names.specification.ubl.schema.xsd.creditnote_21.CreditNoteType;
 import oasis.names.specification.ubl.schema.xsd.invoice_21.InvoiceType;
 
 /**
- * Test that the VAT identifiers (BT-31, BT-48, BT-63) are taken from the
- * cac:PartyTaxScheme with TaxScheme/ID "VAT", independent of the order of the
- * cac:PartyTaxScheme elements and, as in the EN 16931 Schematron, of the case
- * and surrounding whitespace of the TaxScheme/ID.
+ * Test that the VAT identifiers (BT-31, BT-48, BT-63) are taken from the cac:PartyTaxScheme with
+ * TaxScheme/ID "VAT", independent of the order of the cac:PartyTaxScheme elements and, as in the EN
+ * 16931 Schematron, of the case and surrounding whitespace of the TaxScheme/ID.
  *
  * @author Philip Helger
  */
+@SuppressWarnings ("deprecation")
 public final class PeppolSKTDD100VATPartyTaxSchemeTest
 {
   private static ReportedDocumentType _build (final Consumer <PeppolSKTDD100ReportedTransactionBuilder> aInit)

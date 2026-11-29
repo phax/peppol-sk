@@ -63,6 +63,7 @@ import oasis.names.specification.ubl.schema.xsd.invoice_21.InvoiceType;
  *
  * @author Philip Helger
  */
+@SuppressWarnings ("deprecation")
 public final class PeppolSKTDD100BuilderTest
 {
   private static final Logger LOGGER = LoggerFactory.getLogger (PeppolSKTDD100BuilderTest.class);
@@ -480,8 +481,8 @@ public final class PeppolSKTDD100BuilderTest
     assertNotNull (aInvoice);
 
     final PeppolSKTDD100ReportedTransactionBuilder aRT = new PeppolSKTDD100ReportedTransactionBuilder (ESKTDDTaxDataTypeCode.SUBMIT).initFromInvoice (aInvoice)
-                                                                                                                                     .taxRepresentativeCountryCode (null)
-                                                                                                                                     .taxRepresentativeID ("CHE123456789");
+                                                                                                                                    .taxRepresentativeCountryCode (null)
+                                                                                                                                    .taxRepresentativeID ("CHE123456789");
     // BR-19 and BR-20
     final ErrorList aErrorList = new ErrorList ();
     assertFalse (aRT.isEveryRequiredFieldSet (aErrorList));
@@ -495,7 +496,8 @@ public final class PeppolSKTDD100BuilderTest
   public void testLogHandler ()
   {
     final ICommonsList <String> aErrors = new CommonsArrayList <> ();
-    final PeppolSKTDD100Builder aBuilder = new PeppolSKTDD100Builder ().logHandler (ILogHandler.createForConsumer (aErrors::add)).taxDataTypeCode (ESKTDDTaxDataTypeCode.SUBMIT);
+    final PeppolSKTDD100Builder aBuilder = new PeppolSKTDD100Builder ().logHandler (ILogHandler.createForConsumer (aErrors::add))
+                                                                       .taxDataTypeCode (ESKTDDTaxDataTypeCode.SUBMIT);
 
     // The handler receives the messages of build()
     assertNull (aBuilder.build ());

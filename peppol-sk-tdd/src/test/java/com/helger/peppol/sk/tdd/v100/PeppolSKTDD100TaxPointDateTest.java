@@ -50,6 +50,7 @@ import oasis.names.specification.ubl.schema.xsd.invoice_21.InvoiceType;
  *
  * @author Philip Helger
  */
+@SuppressWarnings ("deprecation")
 public final class PeppolSKTDD100TaxPointDateTest
 {
   private static final LocalDate TAX_POINT_DATE = LocalDate.of (2026, 5, 31);

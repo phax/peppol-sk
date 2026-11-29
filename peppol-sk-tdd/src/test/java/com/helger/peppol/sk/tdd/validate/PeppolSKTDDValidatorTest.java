@@ -50,6 +50,7 @@ import com.helger.phive.xml.source.IValidationSourceXML;
  *
  * @author Philip Helger
  */
+@SuppressWarnings ("deprecation")
 public final class PeppolSKTDDValidatorTest
 {
   private static final Logger LOGGER = LoggerFactory.getLogger (PeppolSKTDDValidatorTest.class);
@@ -89,8 +90,7 @@ public final class PeppolSKTDDValidatorTest
                 aVRL.getOverallValidity ().isValid ());
   }
 
-  private static void _readGood (final DVRCoordinate aVESID,
-                                 final ICommonsList <ClassPathResource> aFiles)
+  private static void _readGood (final DVRCoordinate aVESID, final ICommonsList <ClassPathResource> aFiles)
   {
     final GenericJAXBMarshaller <TaxDataType> aMarshaller = _createMarshaller (aVESID);
     for (final IReadableResource aRes : aFiles)
@@ -103,8 +103,7 @@ public final class PeppolSKTDDValidatorTest
     }
   }
 
-  private static void _readBad (final DVRCoordinate aVESID,
-                                final ICommonsList <ClassPathResource> aFiles)
+  private static void _readBad (final DVRCoordinate aVESID, final ICommonsList <ClassPathResource> aFiles)
   {
     final GenericJAXBMarshaller <TaxDataType> aMarshaller = _createMarshaller (aVESID);
     for (final IReadableResource aRes : aFiles)

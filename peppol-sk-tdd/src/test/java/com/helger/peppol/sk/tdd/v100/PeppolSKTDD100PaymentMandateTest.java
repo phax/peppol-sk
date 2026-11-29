@@ -47,11 +47,12 @@ import oasis.names.specification.ubl.schema.xsd.creditnote_21.CreditNoteType;
 import oasis.names.specification.ubl.schema.xsd.invoice_21.InvoiceType;
 
 /**
- * Test the mapping of BG-19 (Direct debit; BT-89 and BT-91) to
- * cac:PaymentMeans/cac:PaymentMandate and of the PaymentMeans in general.
+ * Test the mapping of BG-19 (Direct debit; BT-89 and BT-91) to cac:PaymentMeans/cac:PaymentMandate
+ * and of the PaymentMeans in general.
  *
  * @author Philip Helger
  */
+@SuppressWarnings ("deprecation")
 public final class PeppolSKTDD100PaymentMandateTest
 {
   private static ReportedDocumentType _build (final Consumer <PeppolSKTDD100ReportedTransactionBuilder> aInit)
