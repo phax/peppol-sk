@@ -95,12 +95,10 @@ public class PeppolSKTDD110DocumentLineBuilder implements IBuilder <DocumentLine
   private void _initPrice (@NonNull final PriceType aPrice)
   {
     priceAmount (aPrice.getPriceAmountValue ());
+    // Always set both, so that no value of a previously read line remains
     final BaseQuantityType aBQ = aPrice.getBaseQuantity ();
-    if (aBQ != null)
-    {
-      priceBaseQuantity (aBQ.getValue ());
-      priceBaseQuantityUnitCode (aBQ.getUnitCode ());
-    }
+    priceBaseQuantity (aBQ == null ? null : aBQ.getValue ());
+    priceBaseQuantityUnitCode (aBQ == null ? null : aBQ.getUnitCode ());
   }
 
   /**

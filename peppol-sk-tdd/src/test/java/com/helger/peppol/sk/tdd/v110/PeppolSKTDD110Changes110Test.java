@@ -346,4 +346,24 @@ public final class PeppolSKTDD110Changes110Test
     assertFalse (aVRL.getOverallValidity ().isValid ());
     assertTrue (aVRL.getAllErrors ().getAllMapped (IError::getAsStringLocaleIndepdent).toString (),
                 aVRL.getAllErrors ().containsAny (x -> "PEPPOL-EN16931-R130".equals (x.getErrorID ())));
-  }}
+  }
+
+  @Test
+  public void testPriceBaseQuantityReusedBuilder () throws Exception
+  {
+    final InvoiceType aInvoice = UBL21Marshaller.invoice ()
+                                                .read (new ClassPathResource ("external/invoice/good/Allowance-example.xml"));
+    assertNotNull (aInvoice);
+    // Line 2 has a base quantity of 2 C62, line 3 has none
+    assertNull (aInvoice.getInvoiceLineAtIndex (2).getPrice ().getBaseQuantity ());
+
+    final PeppolSKTDD110DocumentLineBuilder aDL = new PeppolSKTDD110DocumentLineBuilder ("EUR").initFromInvoice (aInvoice.getInvoiceLineAtIndex (1));
+    assertEquals (0, new BigDecimal ("2").compareTo (aDL.priceBaseQuantity ()));
+    assertEquals ("C62", aDL.priceBaseQuantityUnitCode ());
+
+    aDL.initFromInvoice (aInvoice.getInvoiceLineAtIndex (2));
+    assertNull (aDL.priceBaseQuantity ());
+    assertNull (aDL.priceBaseQuantityUnitCode ());
+    assertNull (aDL.build ().getPrice ().getBaseQuantity ());
+  }
+}

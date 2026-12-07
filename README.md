@@ -103,7 +103,7 @@ Differences of the 1.1.0 builders compared to the 1.0.0 builders:
 * `PeppolSKTDD110ReportedTransactionBuilder` has the Buyer legal registration identifier (BT-47) with its scheme identifier, and `initFromInvoice`/`initFromCreditNote` take it over.
 * `PeppolSKTDD110ReportedTransactionBuilder` requires the TAX identifier (BT-63) if a tax representative is provided, as `cac:TaxRepresentativeParty/cac:PartyTaxScheme` is 1..1 since 1.1.0.
 * `PeppolSKTDD110DocumentLineBuilder` has the price base quantity (BT-149) and its unit code (BT-150), allowed again by `ibr-tdd-82` since 1.1.0-hotfix; `initFromInvoice`/`initFromCreditNote` take both over with the item net price (BT-146) as is. The unit code must be the one of the invoiced quantity (`PEPPOL-EN16931-R130`).
-* The 1.1.0 warning rule `ibr-tdd-88` (Slovak domestic corrected invoice 384 SHOULD reference the preceding invoice) is not checked by the builder - only by the validation.
+* The 1.1.0 warning rule `ibr-tdd-88` (Slovak domestic corrected invoice 384 SHOULD reference the preceding invoice) and `PEPPOL-EN16931-R130` (unit code of the price base quantity equals the one of the invoiced quantity) are not checked by the builder - only by the validation.
 * The VESIDs are DVR coordinates with version 1.0.0 and 1.1.0; their string representation omits trailing zero parts (`org.peppol.taxdata:sk:1` and `org.peppol.taxdata:sk:1.1`).
 * Note: in 1.1.0 several inherited EN 16931 rules are evaluated that never matched a 1.0.0 TDD, e.g. BR-E-10 / BR-O-10 (VAT exemption reason for categories E and O). Documents valid under 1.0.0 may therefore be invalid under 1.1.0.
 
