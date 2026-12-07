@@ -103,7 +103,8 @@ Differences of the 1.1.0 builders compared to the 1.0.0 builders:
 * `PeppolSKTDD110ReportedTransactionBuilder` has the Buyer legal registration identifier (BT-47) with its scheme identifier, and `initFromInvoice`/`initFromCreditNote` take it over.
 * `PeppolSKTDD110ReportedTransactionBuilder` requires the TAX identifier (BT-63) if a tax representative is provided, as `cac:TaxRepresentativeParty/cac:PartyTaxScheme` is 1..1 since 1.1.0.
 * `PeppolSKTDD110DocumentLineBuilder` has the price base quantity (BT-149) and its unit code (BT-150), allowed again by `ibr-tdd-82` since 1.1.0-hotfix; `initFromInvoice`/`initFromCreditNote` take both over with the item net price (BT-146) as is. The unit code must be the one of the invoiced quantity (`PEPPOL-EN16931-R130`).
-* The 1.1.0 warning rule `ibr-tdd-88` (Slovak domestic corrected invoice 384 SHOULD reference the preceding invoice) and `PEPPOL-EN16931-R130` (unit code of the price base quantity equals the one of the invoiced quantity) are not checked by the builder - only by the validation.
+* `PeppolSKTDD110DocumentLineBuilder` checks `PEPPOL-EN16931-R130` (unit code of the price base quantity equals the one of the invoiced quantity) in `isEveryRequiredFieldSet`.
+* The 1.1.0 warning rule `ibr-tdd-88` (Slovak domestic corrected invoice 384 SHOULD reference the preceding invoice) is not checked by the builder - only by the validation.
 * The VESIDs are DVR coordinates with version 1.0.0 and 1.1.0; their string representation omits trailing zero parts (`org.peppol.taxdata:sk:1` and `org.peppol.taxdata:sk:1.1`).
 * Note: in 1.1.0 several inherited EN 16931 rules are evaluated that never matched a 1.0.0 TDD, e.g. BR-E-10 / BR-O-10 (VAT exemption reason for categories E and O). Documents valid under 1.0.0 may therefore be invalid under 1.1.0.
 
@@ -126,9 +127,11 @@ to build the solution.
 # News and noteworthy
 
 v1.1.0 - 2026-12-07
-* Updated to the Peppol SK TDD specification 1.1.0-hotfix (released 2026-12-04, https://docs.peppol.eu/tdd/sk/v1.1.0/tdd-sk/release-notes/). The VESID `org.peppol.taxdata:sk:1.1.0` now uses the Schematrons from `external/schematron/2026-12-04/`; the ones of 2026-11-20 were removed
+* Updated to the Peppol SK TDD specification 1.1.0-hotfix (released 2026-12-04, https://docs.peppol.eu/tdd/sk/v1.1.0/tdd-sk/release-notes/).
+  The VESID `org.peppol.taxdata:sk:1.1.0` now uses the Schematrons from `external/schematron/2026-12-04/`; the ones of 2026-11-20 were removed
 * `ibr-tdd-82` allows the price base quantity `cac:Price/cbc:BaseQuantity` (BT-149) again; new rules `ibr-tdd-101` (no attributes other than `unitCode` on it) and `PEPPOL-EN16931-R130` (its `unitCode` equals the one of `cbc:InvoicedQuantity`)
-* `PeppolSKTDD110DocumentLineBuilder` has `priceBaseQuantity` (BT-149) and `priceBaseQuantityUnitCode` (BT-150) and takes over the UBL price as is; `getPriceAmountPerUnit` was removed
+* `PeppolSKTDD110DocumentLineBuilder` has `priceBaseQuantity` (BT-149) and `priceBaseQuantityUnitCode` (BT-150) and takes over the UBL price as is; `getPriceAmountPerUnit` is deprecated for removal
+* `PeppolSKTDD110DocumentLineBuilder` reports an error if the price base quantity unit code differs from the invoiced quantity unit (`PEPPOL-EN16931-R130`) or is provided without a price base quantity
 * Added the 1.1.0 test files `item-price-with-base-quantity.xml` (official sample), `bad-ibr-tdd-101.xml` and `bad-peppol-en16931-r130.xml`; `bad-ibr-tdd-82.xml` now has a `cbc:PriceChangeReason`
 
 v1.0.0 - 2026-11-22
@@ -159,7 +162,8 @@ v0.9.1 - 2026-10-28
   The value is now correctly taken over into `ReportedDocument/cac:InvoicePeriod/cbc:DescriptionCode`.
   See [#6](https://github.com/phax/peppol-sk/pull/6) - thx @FilipKovac
 * `PeppolSKTDD100ReportedTransactionBuilder.initFromInvoice` and `initFromCreditNote` now take the VAT identifiers (BT-31, BT-48, BT-63) from the `cac:PartyTaxScheme` with `TaxScheme/ID` `VAT`, instead of always using the first one.
-  Previously a Seller tax registration identifier (BT-32) listed first was reported as VAT identifier. A party without a `VAT` tax scheme now has no VAT identifier.
+  Previously a Seller tax registration identifier (BT-32) listed first was reported as VAT identifier.
+  A party without a `VAT` tax scheme now has no VAT identifier.
   See [#7](https://github.com/phax/peppol-sk/pull/7) - thx @FilipKovac
 * Fixed `PeppolSKTDD100ReportedTransactionBuilder.build ()` to write the payment instructions (BG-16) to the TDD.
   Previously the `cac:PaymentMeans` elements were collected but never emitted, so no TDD contained them.
@@ -198,7 +202,8 @@ v0.1.3 - 2026-03-11
 * Updated to latest published Schematrons.
 
 v0.1.2 - 2026-03-10
-* Added support for participant identifier scheme `0245`. See [#1](https://github.com/phax/peppol-sk/issues/1) - thx @vrbyjimmy
+* Added support for participant identifier scheme `0245`.
+  See [#1](https://github.com/phax/peppol-sk/issues/1) - thx @vrbyjimmy
 
 v0.1.1 - 2026-03-05
 * Validating all output against all 3 layers of Schematron instead of just one

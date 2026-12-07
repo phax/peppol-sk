@@ -28,6 +28,7 @@ import java.util.function.Consumer;
 
 import org.junit.Test;
 
+import com.helger.base.log.ILogHandler;
 import com.helger.diagnostics.error.IError;
 import com.helger.diagnostics.error.list.ErrorList;
 import com.helger.io.resource.ClassPathResource;
@@ -339,13 +340,58 @@ public final class PeppolSKTDD110Changes110Test
     // The invoiced quantity is in C62
     aInvoice.getInvoiceLineAtIndex (1).getPrice ().getBaseQuantity ().setUnitCode ("H87");
 
-    final String sXML = new PeppolSKTDD110Marshaller ().getAsString (_build (rt -> rt.initFromInvoice (aInvoice)));
-    assertNotNull (sXML);
-    final ValidationResultList aVRL = PeppolSKTDDValidator.validateSK_TDD_110 (new ReadableResourceString (sXML,
-                                                                                                           StandardCharsets.UTF_8));
-    assertFalse (aVRL.getOverallValidity ().isValid ());
-    assertTrue (aVRL.getAllErrors ().getAllMapped (IError::getAsStringLocaleIndepdent).toString (),
-                aVRL.getAllErrors ().containsAny (x -> "PEPPOL-EN16931-R130".equals (x.getErrorID ())));
+    // PEPPOL-EN16931-R130 is checked by the builder - the validation is covered by
+    // bad-peppol-en16931-r130.xml
+    final PeppolSKTDD110DocumentLineBuilder aDL = new PeppolSKTDD110DocumentLineBuilder ("EUR").initFromInvoice (aInvoice.getInvoiceLineAtIndex (1));
+    final ErrorList aErrorList = new ErrorList ();
+    assertFalse (aDL.isEveryRequiredFieldSet (aErrorList));
+    assertEquals (1, aErrorList.size ());
+    assertTrue (aErrorList.getFirstOrNull ().getAsStringLocaleIndepdent ().contains ("PriceBaseQuantityUnitCode 'H87'"));
+    aDL.logHandler (ILogHandler.createNoOp ());
+    assertNull (aDL.build ());
+
+    aDL.priceBaseQuantityUnitCode ("C62");
+    assertTrue (aDL.isEveryRequiredFieldSet (new ErrorList ()));
+  }
+
+  @Test
+  public void testPriceBaseQuantityUnitCodeWithoutBaseQuantity () throws Exception
+  {
+    final InvoiceType aInvoice = UBL21Marshaller.invoice ()
+                                                .read (new ClassPathResource ("external/invoice/good/Allowance-example.xml"));
+    assertNotNull (aInvoice);
+
+    final PeppolSKTDD110DocumentLineBuilder aDL = new PeppolSKTDD110DocumentLineBuilder ("EUR").initFromInvoice (aInvoice.getInvoiceLineAtIndex (1))
+                                                                                             .priceBaseQuantity (null);
+    final ErrorList aErrorList = new ErrorList ();
+    assertFalse (aDL.isEveryRequiredFieldSet (aErrorList));
+    assertEquals (1, aErrorList.size ());
+
+    aDL.priceBaseQuantityUnitCode (null);
+    assertTrue (aDL.isEveryRequiredFieldSet (new ErrorList ()));
+  }
+
+  @Test
+  @SuppressWarnings ("removal")
+  public void testGetPriceAmountPerUnit ()
+  {
+    assertNull (PeppolSKTDD110DocumentLineBuilder.getPriceAmountPerUnit (null, BigDecimal.TEN));
+    assertEquals (new BigDecimal ("5.50"),
+                  PeppolSKTDD110DocumentLineBuilder.getPriceAmountPerUnit (new BigDecimal ("5.50"), null));
+    assertEquals (new BigDecimal ("5.50"),
+                  PeppolSKTDD110DocumentLineBuilder.getPriceAmountPerUnit (new BigDecimal ("5.50"), BigDecimal.ZERO));
+    assertEquals (new BigDecimal ("5.50"),
+                  PeppolSKTDD110DocumentLineBuilder.getPriceAmountPerUnit (new BigDecimal ("5.50"),
+                                                                           new BigDecimal ("1.00")));
+    assertEquals (new BigDecimal ("100"),
+                  PeppolSKTDD110DocumentLineBuilder.getPriceAmountPerUnit (new BigDecimal ("200"),
+                                                                           new BigDecimal ("2")));
+    assertEquals (new BigDecimal ("0.25"),
+                  PeppolSKTDD110DocumentLineBuilder.getPriceAmountPerUnit (new BigDecimal ("25.00"),
+                                                                           new BigDecimal ("100")));
+    assertEquals (new BigDecimal ("3.333333333333333"),
+                  PeppolSKTDD110DocumentLineBuilder.getPriceAmountPerUnit (new BigDecimal ("10"),
+                                                                           new BigDecimal ("3")));
   }
 
   @Test

@@ -17,6 +17,7 @@
 package com.helger.peppol.sk.tdd.v110;
 
 import java.math.BigDecimal;
+import java.math.MathContext;
 import java.time.LocalDate;
 import java.util.function.Consumer;
 
@@ -99,6 +100,37 @@ public class PeppolSKTDD110DocumentLineBuilder implements IBuilder <DocumentLine
     final BaseQuantityType aBQ = aPrice.getBaseQuantity ();
     priceBaseQuantity (aBQ == null ? null : aBQ.getValue ());
     priceBaseQuantityUnitCode (aBQ == null ? null : aBQ.getUnitCode ());
+  }
+
+  /**
+   * Get the item net price for one unit of the invoiced quantity: the item net price (BT-146)
+   * divided by the item price base quantity (BT-149).
+   *
+   * @param aPriceAmount
+   *        Item net price. May be <code>null</code>.
+   * @param aBaseQuantity
+   *        Item price base quantity. May be <code>null</code>.
+   * @return The price amount as is, if no base quantity or a base quantity of 0 or 1 is provided.
+   *         May be <code>null</code> if no price amount is provided.
+   * @deprecated Since 1.1.0-hotfix the price base quantity (BT-149) is allowed again (ibr-tdd-82)
+   *             and the builder takes over the price as is. This method is no longer used.
+   */
+  @Deprecated (forRemoval = true, since = "1.1.0")
+  @Nullable
+  public static BigDecimal getPriceAmountPerUnit (@Nullable final BigDecimal aPriceAmount,
+                                                  @Nullable final BigDecimal aBaseQuantity)
+  {
+    if (aPriceAmount == null ||
+        aBaseQuantity == null ||
+        aBaseQuantity.signum () == 0 ||
+        aBaseQuantity.compareTo (BigDecimal.ONE) == 0)
+      return aPriceAmount;
+    BigDecimal ret = aPriceAmount.divide (aBaseQuantity, MathContext.DECIMAL64);
+    // Avoid needless decimal places like in "100.0000000000000"
+    ret = ret.stripTrailingZeros ();
+    if (ret.scale () < 0)
+      ret = ret.setScale (0);
+    return ret;
   }
 
   /**
@@ -530,6 +562,26 @@ public class PeppolSKTDD110DocumentLineBuilder implements IBuilder <DocumentLine
     }
     // m_aPriceBaseQuantity is optional
     // m_sPriceBaseQuantityUnitCode is optional
+    if (StringHelper.isNotEmpty (m_sPriceBaseQuantityUnitCode))
+    {
+      if (m_aPriceBaseQuantity == null)
+      {
+        aLogHandler.error (sErrorPrefix + "PriceBaseQuantityUnitCode is provided but PriceBaseQuantity is missing");
+        aReportedDocsErrs.inc ();
+      }
+      else
+        if (StringHelper.isNotEmpty (m_sQuantityUnit) && !m_sPriceBaseQuantityUnitCode.equals (m_sQuantityUnit))
+        {
+          // PEPPOL-EN16931-R130
+          aLogHandler.error (sErrorPrefix +
+                             "PriceBaseQuantityUnitCode '" +
+                             m_sPriceBaseQuantityUnitCode +
+                             "' must be the same as QuantityUnit '" +
+                             m_sQuantityUnit +
+                             "'");
+          aReportedDocsErrs.inc ();
+        }
+    }
 
     return aReportedDocsErrs.intValue () == 0;
   }
