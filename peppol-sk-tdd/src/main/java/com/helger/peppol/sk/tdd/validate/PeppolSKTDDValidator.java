@@ -79,14 +79,15 @@ public final class PeppolSKTDDValidator
 
   /**
    * VESID of Peppol SK TDD 1.1.0. Same XML Schema and CustomizationID as 1.0.0, but other
-   * Schematron rules.
+   * Schematron rules. Uses the Schematrons of 1.1.0-hotfix (2026-12-04), which allow the price
+   * base quantity (BT-149) again.
    *
    * @since 0.9.3
    */
   public static final DVRCoordinate VID_TDD_SK_110 = new DVRCoordinate ("org.peppol.taxdata",
                                                                         "sk",
                                                                         DVRVersion.of (new Version (1, 1, 0)));
-  private static final String PREFIX_110 = "external/schematron/2026-11-20/";
+  private static final String PREFIX_110 = "external/schematron/2026-12-04/";
   /** @since 0.9.3 */
   public static final IReadableResource XSLT_CEN_TDD_110 = new ClassPathResource (PREFIX_110 + "CEN-EN16931-UBL.xslt",
                                                                                   _getCL ());

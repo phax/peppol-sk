@@ -130,6 +130,7 @@
 				<cac:Price>
 					<cbc:PriceAmount currencyID="EUR">400</cbc:PriceAmount>
 					<cbc:BaseQuantity unitCode="DAY">1</cbc:BaseQuantity>
+					<cbc:PriceChangeReason>Seasonal discount</cbc:PriceChangeReason>
 				</cac:Price>
 			</pxs:DocumentLine>
 			<pxs:DocumentLine>

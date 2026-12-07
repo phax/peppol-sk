@@ -87,7 +87,7 @@ Both use the same XML Schema and the same CustomizationID `urn:peppol:taxdata:sk
 | Version | Builders | Marshaller | VESID | Validation | Schematrons | Test files |
 |---|---|---|---|---|---|---|
 | 1.0.0 | `v100.PeppolSKTDD100*Builder` | `PeppolSKTDD100Marshaller` | `org.peppol.taxdata:sk:1.0.0` | `validateSK_TDD_100` | `external/schematron/2026-04-14/` | `tdd/1.0.0/` |
-| 1.1.0 | `v110.PeppolSKTDD110*Builder` | `PeppolSKTDD110Marshaller` | `org.peppol.taxdata:sk:1.1.0` | `validateSK_TDD_110` | `external/schematron/2026-11-20/` | `tdd/1.1.0/` |
+| 1.1.0 | `v110.PeppolSKTDD110*Builder` | `PeppolSKTDD110Marshaller` | `org.peppol.taxdata:sk:1.1.0` | `validateSK_TDD_110` | `external/schematron/2026-12-04/` (1.1.0-hotfix) | `tdd/1.1.0/` |
 
 ```java
 TaxDataType tdd = new PeppolSKTDD110Builder ()
@@ -102,8 +102,8 @@ ValidationResultList vrl = PeppolSKTDDValidator.validateSK_TDD_110 (new Readable
 Differences of the 1.1.0 builders compared to the 1.0.0 builders:
 * `PeppolSKTDD110ReportedTransactionBuilder` has the Buyer legal registration identifier (BT-47) with its scheme identifier, and `initFromInvoice`/`initFromCreditNote` take it over.
 * `PeppolSKTDD110ReportedTransactionBuilder` requires the TAX identifier (BT-63) if a tax representative is provided, as `cac:TaxRepresentativeParty/cac:PartyTaxScheme` is 1..1 since 1.1.0.
-* `PeppolSKTDD110DocumentLineBuilder` has no price base quantity (BT-149), because rule `ibr-tdd-82` of 1.1.0 forbids it. `initFromInvoice`/`initFromCreditNote` report the item net price (BT-146) for one unit instead (price divided by base quantity), as the samples of the specification do.
-* The 1.1.0 warning rule `ibr-tdd-88` (Slovak domestic corrected invoice 384 SHOULD reference the preceding invoice) is not checked by the builder - only by the validation.
+* `PeppolSKTDD110DocumentLineBuilder` has the price base quantity (BT-149) and its unit code (BT-150), allowed again by `ibr-tdd-82` since 1.1.0-hotfix; `initFromInvoice`/`initFromCreditNote` take both over with the item net price (BT-146) as is. The unit code must be the one of the invoiced quantity (`PEPPOL-EN16931-R130`).
+* The 1.1.0 warning rule `ibr-tdd-88` (Slovak domestic corrected invoice 384 SHOULD reference the preceding invoice) and `PEPPOL-EN16931-R130` (unit code of the price base quantity equals the one of the invoiced quantity) are not checked by the builder - only by the validation.
 * The VESIDs are DVR coordinates with version 1.0.0 and 1.1.0; their string representation omits trailing zero parts (`org.peppol.taxdata:sk:1` and `org.peppol.taxdata:sk:1.1`).
 * Note: in 1.1.0 several inherited EN 16931 rules are evaluated that never matched a 1.0.0 TDD, e.g. BR-E-10 / BR-O-10 (VAT exemption reason for categories E and O). Documents valid under 1.0.0 may therefore be invalid under 1.1.0.
 
@@ -124,6 +124,12 @@ mvn clean install
 to build the solution.
 
 # News and noteworthy
+
+v1.1.0 - 2026-12-07
+* Updated to the Peppol SK TDD specification 1.1.0-hotfix (released 2026-12-04, https://docs.peppol.eu/tdd/sk/v1.1.0/tdd-sk/release-notes/). The VESID `org.peppol.taxdata:sk:1.1.0` now uses the Schematrons from `external/schematron/2026-12-04/`; the ones of 2026-11-20 were removed
+* `ibr-tdd-82` allows the price base quantity `cac:Price/cbc:BaseQuantity` (BT-149) again; new rules `ibr-tdd-101` (no attributes other than `unitCode` on it) and `PEPPOL-EN16931-R130` (its `unitCode` equals the one of `cbc:InvoicedQuantity`)
+* `PeppolSKTDD110DocumentLineBuilder` has `priceBaseQuantity` (BT-149) and `priceBaseQuantityUnitCode` (BT-150) and takes over the UBL price as is; `getPriceAmountPerUnit` was removed
+* Added the 1.1.0 test files `item-price-with-base-quantity.xml` (official sample), `bad-ibr-tdd-101.xml` and `bad-peppol-en16931-r130.xml`; `bad-ibr-tdd-82.xml` now has a `cbc:PriceChangeReason`
 
 v1.0.0 - 2026-11-22
 * Added support for the Peppol SK TDD specification version 1.1.0 (released 2026-11-20) next to version 1.0.0, which is unchanged.
