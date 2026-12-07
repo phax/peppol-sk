@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-A Java library implementing the Peppol Slovakia Tax Data Document (TDD) specification. The current spec is v1.1.0 at https://docs.peppol.eu/tdd/sk/v1.1.0/ (released 2026-11-20, mandatory from 2026-11-25); v1.0.0 is supported alongside.
+A Java library implementing the Peppol Slovakia Tax Data Document (TDD) specification. The current spec is v1.1.0 at https://docs.peppol.eu/tdd/sk/v1.1.0/ (released 2026-11-20, mandatory from 2026-11-25; 1.1.0-hotfix of 2026-12-04 is implemented); v1.0.0 is supported alongside.
 
 Minimum Java version: **17**
 
@@ -39,9 +39,9 @@ Three code modules with strict build order (each depends on the previous):
 
 3. **`peppol-sk-tdd`** — Main business logic. Key entry points:
    - `PeppolSKTDD100Builder` (package `v100`, spec 1.0.0) and `PeppolSKTDD110Builder` (package `v110`, spec 1.1.0) — build TDD documents from scratch or convert from UBL 2.1 invoices/credit notes. Each spec version has its own full set of `PeppolSKTDD<ver>*Builder` classes (like peppol-vida); never add version switches to an existing package
-   - `PeppolSKTDDValidator` — Schematron validation: `validateSK_TDD_100` (1.0.0, `external/schematron/2026-04-14/`; deprecated, not for removal yet) and `validateSK_TDD_110` (1.1.0, `external/schematron/2026-11-20/`); same XSD and CustomizationID for both
+   - `PeppolSKTDDValidator` — Schematron validation: `validateSK_TDD_100` (1.0.0, `external/schematron/2026-04-14/`; deprecated, not for removal yet) and `validateSK_TDD_110` (1.1.0-hotfix, `external/schematron/2026-12-04/`); same XSD and CustomizationID for both
    - `PeppolSKTDD100Marshaller` / `PeppolSKTDD110Marshaller` — read/write TDD XML
-   - The XSLTs are pre-generated and committed; the (commented out) Schematron convert execution in `peppol-sk-tdd/pom.xml` points to the latest rule sources (`2026-11-20`)
+   - The XSLTs are pre-generated and committed; the (commented out) Schematron convert execution in `peppol-sk-tdd/pom.xml` points to the latest rule sources (`2026-12-04`)
 
 ## Architecture
 

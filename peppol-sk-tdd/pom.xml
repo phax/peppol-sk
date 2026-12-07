@@ -22,7 +22,7 @@
   <parent>
     <groupId>com.helger.peppol</groupId>
     <artifactId>peppol-sk-parent-pom</artifactId>
-    <version>1.0.1-SNAPSHOT</version>
+    <version>1.1.0</version>
   </parent>
   <artifactId>peppol-sk-tdd</artifactId>
   <packaging>jar</packaging>
@@ -109,8 +109,8 @@
               <goal>convert</goal>
             </goals>
             <configuration>
-              <schematronDirectory>src/test/resources/external/rule-source/2026-11-20</schematronDirectory>
-              <xsltDirectory>src/main/resources/external/schematron/2026-11-20</xsltDirectory>
+              <schematronDirectory>src/test/resources/external/rule-source/2026-12-04</schematronDirectory>
+              <xsltDirectory>src/main/resources/external/schematron/2026-12-04</xsltDirectory>
               <schematronEngine>iso-schematron</schematronEngine>
             </configuration>
           </execution>

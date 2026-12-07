@@ -130,6 +130,7 @@ public final class PeppolSKTestFiles
                     "buyer-without-vat-identifier.xml",
                     "commercial-invoice-without-preceding-reference.xml",
                     "corrected-invoice-with-preceding-reference.xml",
+                    "item-price-with-base-quantity.xml",
                     "SB-Allowance-example.xml",
                     "SB-base-creditnote-correction.xml",
                     "SB-base-example.xml",
@@ -168,7 +169,9 @@ public final class PeppolSKTestFiles
                     "bad-ibr-tdd-05.xml",
                     "bad-ibr-tdd-29.xml",
                     "bad-ibr-tdd-36.xml",
-                    "bad-ibr-tdd-82.xml");
+                    "bad-ibr-tdd-82.xml",
+                    "bad-ibr-tdd-101.xml",
+                    "bad-peppol-en16931-r130.xml");
   }
 
   /**
