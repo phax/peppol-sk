@@ -178,8 +178,11 @@ public final class PeppolSKTDDValidatorTest
   public void testRulesOnlyIn110 () throws Exception
   {
     // These files only break rules that were changed in 1.1.0, so they are valid according to the
-    // 1.0.0 rules - proves that 1.1.0 really uses the new Schematrons
-    for (final String sFilename : new String [] { "bad-ibr-tdd-05.xml", "bad-ibr-tdd-82.xml" })
+    // 1.0.0 rules - proves that 1.1.0 really uses the new Schematrons (ibr-tdd-101 and
+    // PEPPOL-EN16931-R130 are new in 1.1.0-hotfix)
+    for (final String sFilename : new String [] { "bad-ibr-tdd-05.xml",
+                                                  "bad-ibr-tdd-101.xml",
+                                                  "bad-peppol-en16931-r130.xml" })
       _assertValid (PeppolSKTDDValidator.VID_TDD_SK_100,
                     new ClassPathResource ("external/tdd/1.1.0/bad/" + sFilename,
                                            PeppolSKTestFiles.class.getClassLoader ()));

@@ -17,7 +17,6 @@
 package com.helger.peppol.sk.tdd.v110;
 
 import java.math.BigDecimal;
-import java.math.MathContext;
 import java.time.LocalDate;
 import java.util.function.Consumer;
 
@@ -47,6 +46,7 @@ import oasis.names.specification.ubl.schema.xsd.commonaggregatecomponents_21.Ite
 import oasis.names.specification.ubl.schema.xsd.commonaggregatecomponents_21.PeriodType;
 import oasis.names.specification.ubl.schema.xsd.commonaggregatecomponents_21.PriceType;
 import oasis.names.specification.ubl.schema.xsd.commonaggregatecomponents_21.TaxCategoryType;
+import oasis.names.specification.ubl.schema.xsd.commonbasiccomponents_21.BaseQuantityType;
 import oasis.names.specification.ubl.schema.xsd.commonbasiccomponents_21.CreditedQuantityType;
 import oasis.names.specification.ubl.schema.xsd.commonbasiccomponents_21.DescriptionCodeType;
 import oasis.names.specification.ubl.schema.xsd.commonbasiccomponents_21.IDType;
@@ -76,6 +76,8 @@ public class PeppolSKTDD110DocumentLineBuilder implements IBuilder <DocumentLine
   private final ICommonsList <AllowanceChargeType> m_aAllowanceCharges = new CommonsArrayList <> ();
   private ItemType m_aItem;
   private BigDecimal m_aPriceAmount;
+  private BigDecimal m_aPriceBaseQuantity;
+  private String m_sPriceBaseQuantityUnitCode;
 
   public PeppolSKTDD110DocumentLineBuilder (@Nullable final String sDocumentCurrencyCode)
   {
@@ -83,33 +85,20 @@ public class PeppolSKTDD110DocumentLineBuilder implements IBuilder <DocumentLine
   }
 
   /**
-   * Get the item net price for one unit of the invoiced quantity: the item net price (BT-146)
-   * divided by the item price base quantity (BT-149). Version 1.1.0 does not allow the price base
-   * quantity (ibr-tdd-82), and the samples of the specification report such a price this way. It
-   * also keeps PEPPOL-EN16931-R120 valid.
+   * Take over the price (BG-29) of a UBL line: the item net price (BT-146) and the item price base
+   * quantity (BT-149) with its unit code (BT-150). Since 1.1.0-hotfix ibr-tdd-82 allows the base
+   * quantity again.
    *
-   * @param aPriceAmount
-   *        Item net price. May be <code>null</code>.
-   * @param aBaseQuantity
-   *        Item price base quantity. May be <code>null</code>.
-   * @return The price amount as is, if no base quantity or a base quantity of 0 or 1 is provided.
-   *         May be <code>null</code> if no price amount is provided.
+   * @param aPrice
+   *        The UBL price. May not be <code>null</code>.
    */
-  @Nullable
-  public static BigDecimal getPriceAmountPerUnit (@Nullable final BigDecimal aPriceAmount,
-                                                  @Nullable final BigDecimal aBaseQuantity)
+  private void _initPrice (@NonNull final PriceType aPrice)
   {
-    if (aPriceAmount == null ||
-        aBaseQuantity == null ||
-        aBaseQuantity.signum () == 0 ||
-        aBaseQuantity.compareTo (BigDecimal.ONE) == 0)
-      return aPriceAmount;
-    BigDecimal ret = aPriceAmount.divide (aBaseQuantity, MathContext.DECIMAL64);
-    // Avoid needless decimal places like in "100.0000000000000"
-    ret = ret.stripTrailingZeros ();
-    if (ret.scale () < 0)
-      ret = ret.setScale (0);
-    return ret;
+    priceAmount (aPrice.getPriceAmountValue ());
+    // Always set both, so that no value of a previously read line remains
+    final BaseQuantityType aBQ = aPrice.getBaseQuantity ();
+    priceBaseQuantity (aBQ == null ? null : aBQ.getValue ());
+    priceBaseQuantityUnitCode (aBQ == null ? null : aBQ.getUnitCode ());
   }
 
   /**
@@ -155,11 +144,7 @@ public class PeppolSKTDD110DocumentLineBuilder implements IBuilder <DocumentLine
       item (x -> x.initFromUBL (aLine.getItem ()));
 
     if (aLine.getPrice () != null)
-    {
-      // The price base quantity (BT-149) is not allowed (ibr-tdd-82) - use the price for one unit
-      priceAmount (getPriceAmountPerUnit (aLine.getPrice ().getPriceAmountValue (),
-                                          aLine.getPrice ().getBaseQuantityValue ()));
-    }
+      _initPrice (aLine.getPrice ());
 
     return this;
   }
@@ -207,11 +192,7 @@ public class PeppolSKTDD110DocumentLineBuilder implements IBuilder <DocumentLine
       item (x -> x.initFromUBL (aLine.getItem ()));
 
     if (aLine.getPrice () != null)
-    {
-      // The price base quantity (BT-149) is not allowed (ibr-tdd-82) - use the price for one unit
-      priceAmount (getPriceAmountPerUnit (aLine.getPrice ().getPriceAmountValue (),
-                                          aLine.getPrice ().getBaseQuantityValue ()));
-    }
+      _initPrice (aLine.getPrice ());
 
     return this;
   }
@@ -417,6 +398,65 @@ public class PeppolSKTDD110DocumentLineBuilder implements IBuilder <DocumentLine
   }
 
   /**
+   * @return The item price base quantity (BT-149). May be <code>null</code>.
+   * @since 1.1.0
+   */
+  @Nullable
+  public BigDecimal priceBaseQuantity ()
+  {
+    return m_aPriceBaseQuantity;
+  }
+
+  /**
+   * @param n
+   *        The item price base quantity (BT-149).
+   * @return this for chaining
+   * @since 1.1.0
+   */
+  @NonNull
+  public PeppolSKTDD110DocumentLineBuilder priceBaseQuantity (final long n)
+  {
+    return priceBaseQuantity (BigHelper.toBigDecimal (n));
+  }
+
+  /**
+   * @param a
+   *        The item price base quantity (BT-149). May be <code>null</code>.
+   * @return this for chaining
+   * @since 1.1.0
+   */
+  @NonNull
+  public PeppolSKTDD110DocumentLineBuilder priceBaseQuantity (@Nullable final BigDecimal a)
+  {
+    m_aPriceBaseQuantity = a;
+    return this;
+  }
+
+  /**
+   * @return The item price base quantity unit of measure code (BT-150). May be <code>null</code>.
+   * @since 1.1.0
+   */
+  @Nullable
+  public String priceBaseQuantityUnitCode ()
+  {
+    return m_sPriceBaseQuantityUnitCode;
+  }
+
+  /**
+   * @param s
+   *        The item price base quantity unit of measure code (BT-150). Must be the unit code of the
+   *        invoiced quantity (PEPPOL-EN16931-R130). May be <code>null</code>.
+   * @return this for chaining
+   * @since 1.1.0
+   */
+  @NonNull
+  public PeppolSKTDD110DocumentLineBuilder priceBaseQuantityUnitCode (@Nullable final String s)
+  {
+    m_sPriceBaseQuantityUnitCode = s;
+    return this;
+  }
+
+  /**
    * @return The log handler that receives the messages of the required field checks - errors for
    *         missing or invalid fields. Never <code>null</code>.
    */
@@ -488,6 +528,8 @@ public class PeppolSKTDD110DocumentLineBuilder implements IBuilder <DocumentLine
       aLogHandler.error (sErrorPrefix + "PriceAmount is missing");
       aReportedDocsErrs.inc ();
     }
+    // m_aPriceBaseQuantity is optional
+    // m_sPriceBaseQuantityUnitCode is optional
 
     return aReportedDocsErrs.intValue () == 0;
   }
@@ -544,6 +586,13 @@ public class PeppolSKTDD110DocumentLineBuilder implements IBuilder <DocumentLine
     {
       final PriceType a = new PriceType ();
       a.setPriceAmount (m_aPriceAmount).setCurrencyID (m_sDocumentCurrencyCode);
+      if (m_aPriceBaseQuantity != null)
+      {
+        final BaseQuantityType aBQ = new BaseQuantityType (m_aPriceBaseQuantity);
+        if (StringHelper.isNotEmpty (m_sPriceBaseQuantityUnitCode))
+          aBQ.setUnitCode (m_sPriceBaseQuantityUnitCode);
+        a.setBaseQuantity (aBQ);
+      }
       ret.setPrice (a);
     }
 
