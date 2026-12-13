@@ -126,6 +126,10 @@ to build the solution.
 
 # News and noteworthy
 
+v1.1.1 - work in progress
+* Requires at least ph-commons 12.9.2
+* Added the new class `com.helger.peppol.sk.tdd.CPeppolSkVersion` with the constants `BUILD_VERSION` and `BUILD_TIMESTAMP`, read from the build-time generated `peppol-sk-version.properties`
+
 v1.1.0 - 2026-12-07
 * Updated to the Peppol SK TDD specification 1.1.0-hotfix (released 2026-12-04, https://docs.peppol.eu/tdd/sk/v1.1.0/tdd-sk/release-notes/).
   The VESID `org.peppol.taxdata:sk:1.1.0` now uses the Schematrons from `external/schematron/2026-12-04/`; the ones of 2026-11-20 were removed

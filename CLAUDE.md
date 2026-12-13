@@ -43,6 +43,8 @@ Three code modules with strict build order (each depends on the previous):
    - `PeppolSKTDD100Marshaller` / `PeppolSKTDD110Marshaller` — read/write TDD XML
    - The XSLTs are pre-generated and committed; the (commented out) Schematron convert execution in `peppol-sk-tdd/pom.xml` points to the latest rule sources (`2026-12-04`)
 
+The library version is available at runtime via `com.helger.peppol.sk.tdd.CPeppolSkVersion.BUILD_VERSION` (and `BUILD_TIMESTAMP`), read via `BuildVersionInfo` (ph-commons 12.9.2+) from `peppol-sk-tdd-datatypes/src/main/resources/peppol-sk-version.properties`. That file is filtered by Maven (`${project.version}`, `${maven.build.timestamp}`); the `peppol-sk-tdd-datatypes` POM filters `*.properties` resources only.
+
 ## Architecture
 
 The library converts Peppol e-invoice documents (UBL 2.1 Invoice / CreditNote) into Slovakia TDD XML for tax reporting.
